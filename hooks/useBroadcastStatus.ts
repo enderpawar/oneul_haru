@@ -4,14 +4,21 @@ import { useEffect, useState } from "react";
 import { publicConfig } from "@/lib/publicConfig";
 import type { BroadcastStatus } from "@/lib/owncast";
 
-const OFFLINE: BroadcastStatus = {
+const INITIAL_STATUS: BroadcastStatus = {
   online: false,
   viewerCount: 0,
   lastConnectTime: null,
+  checkedAt: "",
+  upstreamStatus: "unconfigured",
 };
 
+export type ConnectionState = "ok" | "reconnecting" | "unconfigured";
+
 /** Status plus a `ready` flag that flips true once the first poll resolves. */
-export type BroadcastState = BroadcastStatus & { ready: boolean };
+export type BroadcastState = BroadcastStatus & {
+  ready: boolean;
+  connectionState: ConnectionState;
+};
 
 /**
  * Polls our own /api/status proxy on an interval. This single value drives the
@@ -20,22 +27,58 @@ export type BroadcastState = BroadcastStatus & { ready: boolean };
  */
 export function useBroadcastStatus(enabled = true): BroadcastState {
   const [status, setStatus] = useState<BroadcastState>({
-    ...OFFLINE,
+    ...INITIAL_STATUS,
     ready: false,
+    connectionState: "unconfigured",
   });
 
   useEffect(() => {
     if (!enabled) return;
     let active = true;
+    let failedPolls = 0;
 
     async function poll() {
       try {
         const res = await fetch("/api/status", { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error("Status request failed");
         const data = (await res.json()) as BroadcastStatus;
-        if (active) setStatus({ ...data, ready: true });
+
+        if (!active) return;
+
+        if (data.upstreamStatus === "ok") {
+          failedPolls = 0;
+          setStatus({ ...data, ready: true, connectionState: "ok" });
+          return;
+        }
+
+        if (data.upstreamStatus === "unconfigured") {
+          failedPolls = 0;
+          setStatus({
+            ...data,
+            ready: true,
+            connectionState: "unconfigured",
+          });
+          return;
+        }
+
+        failedPolls += 1;
+        setStatus((previous) => ({
+          ...(failedPolls >= 3 ? data : previous),
+          checkedAt: data.checkedAt,
+          upstreamStatus: data.upstreamStatus,
+          ready: true,
+          connectionState: "reconnecting",
+        }));
       } catch {
-        if (active) setStatus({ ...OFFLINE, ready: true });
+        if (!active) return;
+        failedPolls += 1;
+        setStatus((previous) => ({
+          ...(failedPolls >= 3 ? INITIAL_STATUS : previous),
+          checkedAt: new Date().toISOString(),
+          upstreamStatus: "error",
+          ready: true,
+          connectionState: "reconnecting",
+        }));
       }
     }
 

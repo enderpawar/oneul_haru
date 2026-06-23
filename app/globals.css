@@ -2,11 +2,10 @@
 
 :root {
   /* Font stacks fed by the Google Fonts <link> in app/layout.tsx */
-  --font-jua: "Jua", system-ui, sans-serif;
-  --font-gowun: "Gowun Dodum", system-ui, sans-serif;
-  --font-quicksand: "Quicksand", system-ui, sans-serif;
+  --font-serif: "Noto Serif KR", serif;
+  --font-sans: "IBM Plex Sans KR", system-ui, sans-serif;
 
-  --oh-ink: #5a4a78;
+  --oh-ink: #3f3036;
 }
 
 * {
@@ -21,9 +20,9 @@ body {
 
 body {
   min-height: 100dvh;
-  font-family: var(--font-gowun);
+  font-family: var(--font-sans);
   color: var(--oh-ink);
-  background: #ebe8e1;
+  background: #f8f2eb;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -78,6 +77,10 @@ body {
 @keyframes oh-scan {
   0% { transform: translateY(-100%); }
   100% { transform: translateY(220%); }
+}
+@keyframes oh-load {
+  0% { width: 6%; }
+  100% { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

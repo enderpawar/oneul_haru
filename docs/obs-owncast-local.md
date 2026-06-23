@@ -52,7 +52,18 @@ Vercel 환경변수:
 
 ```env
 OWNCAST_URL=https://stream.example.com
+OWNCAST_STATUS_TIMEOUT_MS=4000
 NEXT_PUBLIC_EMBED_URL=https://stream.example.com/embed/video
 INVITE_TOKEN=원하는-초대말
 NEXT_PUBLIC_STATUS_POLL_MS=12000
 ```
+
+`NEXT_PUBLIC_EMBED_URL`은 브라우저에서 볼 수 있는 주소입니다. 실제로 한 명만 볼 수 있게 하려면 `https://stream.example.com` 앞단에 Cloudflare Access, Caddy/Nginx Basic Auth, 또는 같은 수준의 reverse proxy 인증을 둡니다.
+
+## 5. 사용자가 확인할 테스트
+
+- OBS에서 방송 시작/종료를 눌렀을 때 앱이 라이브/오프라인 상태로 전환되는지 확인합니다.
+- Owncast를 잠시 끄거나 네트워크를 끊었을 때 앱이 바로 오프라인으로 떨어지지 않고 재연결 상태를 보여주는지 확인합니다.
+- iPhone/Android 홈 화면 설치 후 standalone 모드에서 첫 탭으로 영상이 재생되는지 확인합니다.
+- LTE/5G에서 30분 이상 시청하며 끊김, 발열, 배터리 소모를 확인합니다.
+- 인증 없이 stream embed 또는 HLS URL에 직접 접근했을 때 차단되는지 확인합니다.

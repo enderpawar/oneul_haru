@@ -7,7 +7,7 @@ import { GateScreen } from "@/components/gate/GateScreen";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { RoomScene } from "@/components/room/RoomScene";
 
-const MIN_LOADING_MS = 1400;
+const MIN_LOADING_MS = 2200;
 
 /**
  * Root experience shell and screen state machine:
@@ -20,7 +20,8 @@ export function Stage({ initialAuthorized }: { initialAuthorized: boolean }) {
   const [playedSession, setPlayedSession] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const warmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { online, lastConnectTime, ready } = useBroadcastStatus(entered);
+  const { online, lastConnectTime, ready, connectionState } =
+    useBroadcastStatus(entered);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -52,7 +53,7 @@ export function Stage({ initialAuthorized }: { initialAuthorized: boolean }) {
         justifyContent: "center",
         padding: "28px 15px",
         background:
-          "radial-gradient(circle at 50% 46%, rgba(205,196,184,.86), rgba(231,228,222,.98) 40%, #ebe8e1 100%)",
+          "radial-gradient(circle at 50% 46%, rgba(236,234,229,.92), rgba(229,226,219,.98) 45%, #e5e2db 100%)",
       }}
     >
       <PhoneFrame>
@@ -63,6 +64,7 @@ export function Stage({ initialAuthorized }: { initialAuthorized: boolean }) {
         ) : (
           <RoomScene
             online={online}
+            connectionState={connectionState}
             playing={playing}
             onPlay={() => setPlayedSession(sessionKey)}
             studyLabel={studyLabel(lastConnectTime, now)}

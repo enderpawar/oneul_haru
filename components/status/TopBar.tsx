@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export function TopBar({
   online,
   studyLabel,
@@ -22,28 +24,18 @@ export function TopBar({
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "none" }}>
-        <div
-          aria-hidden
-          style={{
-            width: 30,
-            height: 30,
-            borderRadius: 11,
-            background: "rgba(255,255,255,.7)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxShadow: "0 4px 10px -4px rgba(120,90,160,.4)",
-            flex: "none",
-            fontSize: 15,
-          }}
-        >
-          ⌂
-        </div>
+        <Image
+          src="/sprout.png"
+          alt=""
+          width={26}
+          height={20}
+          style={{ width: 26, height: "auto", display: "block", flex: "none" }}
+        />
         <span
           style={{
-            fontFamily: "var(--font-jua)",
+            fontFamily: "var(--font-serif)",
             fontSize: 15,
-            color: "#5a4a78",
+            color: "#3f3036",
             whiteSpace: "nowrap",
           }}
         >
@@ -57,10 +49,10 @@ export function TopBar({
             display: "flex",
             alignItems: "center",
             gap: 5,
-            background: "rgba(255,255,255,.7)",
+            background: "rgba(255,255,255,.78)",
+            border: "1px solid rgba(60,45,48,.05)",
             padding: "5px 11px",
             borderRadius: 999,
-            boxShadow: "0 4px 10px -5px rgba(120,90,160,.4)",
             whiteSpace: "nowrap",
             flex: "none",
           }}
@@ -70,16 +62,16 @@ export function TopBar({
               width: 6,
               height: 6,
               borderRadius: "50%",
-              background: "#ff5d7a",
+              background: "#d86a72",
               animation: "oh-pulse 1.4s ease-in-out infinite",
             }}
           />
           <span
             style={{
-              fontFamily: "var(--font-quicksand)",
+              fontFamily: "var(--font-sans)",
               fontWeight: 700,
               fontSize: 11,
-              color: "#5a4a78",
+              color: "#3f3036",
             }}
           >
             {studyLabel}
@@ -91,15 +83,15 @@ export function TopBar({
             display: "flex",
             alignItems: "center",
             gap: 5,
-            background: "rgba(91,75,128,.14)",
+            background: "rgba(60,45,48,.1)",
             padding: "5px 11px",
             borderRadius: 999,
           }}
         >
           <span style={{ fontSize: 11 }} aria-hidden>
-            ☾
+            🌙
           </span>
-          <span style={{ fontSize: 11, color: "#5a4a78" }}>{awayLabel}</span>
+          <span style={{ fontSize: 11, color: "#3f3036" }}>{awayLabel}</span>
         </div>
       )}
     </div>

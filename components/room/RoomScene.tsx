@@ -1,22 +1,32 @@
 import { VideoStage } from "@/components/video/VideoStage";
 import { TopBar } from "@/components/status/TopBar";
 import { StatusCard, type RoomPhase } from "@/components/status/StatusCard";
+import type { ConnectionState } from "@/hooks/useBroadcastStatus";
 import { Pet } from "./Pet";
 
 export function RoomScene({
   online,
+  connectionState,
   playing,
   onPlay,
   studyLabel,
   awayLabel,
 }: {
   online: boolean;
+  connectionState: ConnectionState;
   playing: boolean;
   onPlay: () => void;
   studyLabel: string;
   awayLabel: string;
 }) {
-  const phase: RoomPhase = !online ? "offline" : playing ? "online" : "tap";
+  const reconnecting = connectionState === "reconnecting";
+  const phase: RoomPhase = reconnecting
+    ? "reconnecting"
+    : !online
+      ? "offline"
+      : playing
+        ? "online"
+        : "tap";
 
   return (
     <div
@@ -24,20 +34,21 @@ export function RoomScene({
         position: "absolute",
         inset: 0,
         overflow: "hidden",
-        background: online
-          ? "linear-gradient(180deg,#fbeef9 0%,#f3e6ff 55%,#efe0fb 100%)"
-          : "linear-gradient(180deg,#d7cff0 0%,#b8a8dd 58%,#9583c5 100%)",
+        background:
+          "linear-gradient(180deg,#f8f2eb 0%,#f3ebe2 55%,#eee5db 100%)",
       }}
     >
       <TopBar online={online} studyLabel={studyLabel} awayLabel={awayLabel} />
       <Window online={online} />
+      <SillPlant />
       <Shelf />
       <Desk />
       <Lamp online={online} />
       <Mug />
       <Monitor online={online} playing={playing} onPlay={onPlay} />
+      {reconnecting && <ReconnectingBadge />}
 
-      <div style={{ position: "absolute", bottom: 138, right: 18, zIndex: 10 }}>
+      <div style={{ position: "absolute", bottom: 140, right: 6, zIndex: 10 }}>
         <Pet awake={online} />
       </div>
 
@@ -49,12 +60,51 @@ export function RoomScene({
             zIndex: 9,
             pointerEvents: "none",
             background:
-              "linear-gradient(180deg,rgba(43,37,82,.28),rgba(43,37,82,.46))",
+              "linear-gradient(180deg,rgba(43,37,82,.34),rgba(43,37,82,.5))",
           }}
         />
       )}
 
       <StatusCard phase={phase} />
+    </div>
+  );
+}
+
+function ReconnectingBadge() {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 278,
+        left: "50%",
+        transform: "translateX(-50%)",
+        zIndex: 28,
+        display: "flex",
+        alignItems: "center",
+        gap: 7,
+        padding: "7px 12px",
+        borderRadius: 999,
+        background: "rgba(253,251,249,.9)",
+        border: "1px solid rgba(60,45,48,.05)",
+        boxShadow: "0 8px 18px -12px rgba(60,45,48,.3)",
+        color: "#8a7a7d",
+        fontSize: 12,
+        fontWeight: 700,
+        whiteSpace: "nowrap",
+      }}
+    >
+      <span
+        aria-hidden
+        style={{
+          width: 10,
+          height: 10,
+          border: "2px solid #d6b9b1",
+          borderTopColor: "transparent",
+          borderRadius: "50%",
+          animation: "oh-spin 1.1s linear infinite",
+        }}
+      />
+      연결 확인 중
     </div>
   );
 }
@@ -71,7 +121,7 @@ function Window({ online }: { online: boolean }) {
         border: "9px solid #ffffff",
         borderRadius: 20,
         overflow: "hidden",
-        boxShadow: "0 12px 26px -14px rgba(140,110,180,.5)",
+        boxShadow: "0 8px 22px -18px rgba(60,45,48,.16)",
       }}
     >
       <div
@@ -79,17 +129,17 @@ function Window({ online }: { online: boolean }) {
           position: "absolute",
           inset: 0,
           background: online
-            ? "linear-gradient(180deg,#bda4ee 0%,#f6c9bf 100%)"
+            ? "linear-gradient(180deg,#cdbce6 0%,#f2cabf 100%)"
             : "linear-gradient(180deg,#2b2552 0%,#473b6e 70%,#6a5790 100%)",
         }}
       />
       <div
         style={{
           position: "absolute",
-          top: 18,
-          right: 22,
-          width: 34,
-          height: 34,
+          top: online ? 16 : 18,
+          right: online ? 20 : 22,
+          width: 36,
+          height: 36,
           borderRadius: "50%",
           background: online
             ? "radial-gradient(circle at 40% 38%,#fff3c4,#ffcf8a)"
@@ -101,14 +151,14 @@ function Window({ online }: { online: boolean }) {
       />
       {online ? (
         <>
-          <Cloud top={62} left={12} width={48} delay="0s" />
+          <Cloud top={60} left={12} width={48} delay="0s" />
           <Cloud top={96} left={40} width={36} delay=".6s" />
         </>
       ) : (
         <>
-          <Star top={42} left={20} />
-          <Star top={72} left={48} delay=".6s" />
-          <Star top={98} left={28} delay="1s" />
+          <Star top={40} left={20} />
+          <Star top={70} left={48} delay=".6s" />
+          <Star top={96} left={28} delay="1s" />
         </>
       )}
       <div style={verticalMuntin} />
@@ -162,14 +212,34 @@ function Star({ top, left, delay = "0s" }: { top: number; left: number; delay?: 
   );
 }
 
+function SillPlant() {
+  return (
+    <div style={{ position: "absolute", top: 236, left: 36, zIndex: 3 }}>
+      <div
+        style={{
+          width: 26,
+          height: 20,
+          background: "linear-gradient(180deg,#cd9686,#bd8474)",
+          borderRadius: "4px 4px 9px 9px",
+          position: "relative",
+        }}
+      >
+        <div style={{ position: "absolute", bottom: 16, left: 3, width: 9, height: 20, background: "#9aae93", borderRadius: "50%", transform: "rotate(-18deg)", transformOrigin: "bottom" }} />
+        <div style={{ position: "absolute", bottom: 16, left: 11, width: 9, height: 24, background: "#8aa183", borderRadius: "50%", transform: "rotate(4deg)", transformOrigin: "bottom" }} />
+        <div style={{ position: "absolute", bottom: 16, right: 2, width: 9, height: 19, background: "#9aae93", borderRadius: "50%", transform: "rotate(20deg)", transformOrigin: "bottom" }} />
+      </div>
+    </div>
+  );
+}
+
 function Shelf() {
   return (
     <div style={{ position: "absolute", top: 150, right: 22, width: 114, zIndex: 2 }}>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 5, justifyContent: "flex-end", paddingBottom: 5 }}>
-        <Book color="#c9a8e8" height={34} />
-        <Book color="#ff9eb1" height={42} />
-        <Book color="#9ed6a8" height={30} />
-        <Book color="#ffcf8a" height={38} />
+        <Book color="#b3a3bd" height={34} />
+        <Book color="#c89a90" height={42} />
+        <Book color="#9fb29a" height={30} />
+        <Book color="#d4bd8a" height={38} />
         <Plant />
       </div>
       <div
@@ -177,7 +247,7 @@ function Shelf() {
           height: 9,
           background: "linear-gradient(180deg,#e9c8a2,#d9b48c)",
           borderRadius: 4,
-          boxShadow: "0 4px 8px -3px rgba(140,110,80,.4)",
+          boxShadow: "0 3px 8px -6px rgba(80,60,45,.28)",
         }}
       />
     </div>
@@ -195,13 +265,13 @@ function Plant() {
         width: 22,
         height: 24,
         marginLeft: 4,
-        background: "linear-gradient(180deg,#e9a6c4,#d98ab0)",
+        background: "linear-gradient(180deg,#cd9686,#bd8474)",
         borderRadius: "3px 3px 8px 8px",
         position: "relative",
       }}
     >
-      <Leaf left={4} rotate={-14} color="#9ed6a8" />
-      <Leaf right={4} rotate={14} color="#88ca96" />
+      <Leaf left={4} rotate={-14} color="#9aae93" />
+      <Leaf right={4} rotate={14} color="#8aa183" />
     </div>
   );
 }
@@ -246,9 +316,9 @@ function Desk() {
 function Lamp({ online }: { online: boolean }) {
   return (
     <div style={{ position: "absolute", bottom: 140, left: 22, zIndex: 5 }}>
-      <div style={{ width: 30, height: 7, background: "#b98fd4", borderRadius: 6 }} />
-      <div style={{ position: "absolute", bottom: 5, left: 13, width: 5, height: 46, background: "#b98fd4", borderRadius: 3, transformOrigin: "bottom", transform: "rotate(14deg)" }} />
-      <div style={{ position: "absolute", bottom: 46, left: 8, width: 30, height: 18, background: "linear-gradient(180deg,#caa6ea,#b98fd4)", borderRadius: "14px 14px 4px 4px", transform: "rotate(28deg)" }} />
+      <div style={{ width: 30, height: 7, background: "#b3a190", borderRadius: 6 }} />
+      <div style={{ position: "absolute", bottom: 5, left: 13, width: 5, height: 46, background: "#b3a190", borderRadius: 3, transformOrigin: "bottom", transform: "rotate(14deg)" }} />
+      <div style={{ position: "absolute", bottom: 46, left: 8, width: 30, height: 18, background: "linear-gradient(180deg,#c4b3a1,#b3a190)", borderRadius: "14px 14px 4px 4px", transform: "rotate(28deg)" }} />
       {online && (
         <div
           style={{
@@ -275,14 +345,13 @@ function Mug() {
         style={{
           width: 24,
           height: 22,
-          background: "linear-gradient(180deg,#fff,#ffe6ef)",
+          background: "linear-gradient(180deg,#fff,#f3e7e1)",
           borderRadius: "5px 5px 9px 9px",
           position: "relative",
-          boxShadow: "0 3px 6px -2px rgba(140,110,80,.4)",
         }}
       >
         <div style={{ position: "absolute", right: -7, top: 4, width: 9, height: 11, border: "3px solid #fff", borderLeft: "none", borderRadius: "0 8px 8px 0" }} />
-        <div style={{ position: "absolute", top: 4, left: 7, fontSize: 8, opacity: 0.6 }}>♥</div>
+        <div style={{ position: "absolute", top: 4, left: 7, fontSize: 8, opacity: 0.6 }}>♨</div>
       </div>
     </div>
   );
@@ -308,7 +377,8 @@ function Monitor({
           background: "#ffffff",
           borderRadius: 20,
           padding: 8,
-          boxShadow: "0 14px 26px -12px rgba(120,90,160,.55)",
+          border: "1px solid rgba(60,45,48,.05)",
+          boxShadow: "0 10px 28px -20px rgba(45,35,38,.28)",
         }}
       >
         <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 11, overflow: "hidden", background: "#241f38" }}>
@@ -317,8 +387,8 @@ function Monitor({
 
           {online && playing && (
             <div style={{ position: "absolute", top: 6, left: 6, display: "flex", alignItems: "center", gap: 4, background: "rgba(31,27,46,.6)", padding: "3px 7px", borderRadius: 8 }}>
-              <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#ff5d7a", animation: "oh-pulse 1.4s ease-in-out infinite" }} />
-              <span style={{ fontFamily: "var(--font-quicksand)", fontWeight: 700, fontSize: 9, color: "#fff", letterSpacing: ".5px" }}>LIVE</span>
+              <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#d86a72", animation: "oh-pulse 1.4s ease-in-out infinite" }} />
+              <span style={{ fontFamily: "var(--font-sans)", fontWeight: 700, fontSize: 9, color: "#fff", letterSpacing: ".5px" }}>LIVE</span>
             </div>
           )}
 
@@ -338,11 +408,11 @@ function Monitor({
                 cursor: "pointer",
               }}
             >
-              <div style={{ width: 42, height: 42, borderRadius: "50%", background: "rgba(255,255,255,.92)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 14px rgba(0,0,0,.3)", animation: "oh-breathe 2.2s ease-in-out infinite" }}>
-                <div style={{ width: 0, height: 0, borderLeft: "15px solid #a98fe0", borderTop: "9px solid transparent", borderBottom: "9px solid transparent", marginLeft: 4 }} />
+              <div style={{ width: 42, height: 42, borderRadius: "50%", background: "rgba(255,255,255,.92)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 3px 12px rgba(0,0,0,.2)", animation: "oh-breathe 2.2s ease-in-out infinite" }}>
+                <div style={{ width: 0, height: 0, borderLeft: "15px solid #c17b6c", borderTop: "9px solid transparent", borderBottom: "9px solid transparent", marginLeft: 4 }} />
               </div>
-              <span style={{ fontFamily: "var(--font-jua)", fontSize: 10, color: "#fff", textAlign: "center", lineHeight: 1.4 }}>
-                눌러주면
+              <span style={{ fontFamily: "var(--font-serif)", fontSize: 10, color: "#fff", textAlign: "center", lineHeight: 1.4 }}>
+                탭하면
                 <br />
                 같이 있을 수 있어
               </span>
@@ -351,8 +421,8 @@ function Monitor({
         </div>
       </div>
 
-      <div style={{ width: 48, height: 11, background: "#cdb0e4", borderRadius: "0 0 7px 7px", margin: "0 auto" }} />
-      <div style={{ width: 84, height: 8, background: "#b98fd4", borderRadius: 7, margin: "0 auto" }} />
+      <div style={{ width: 48, height: 11, background: "#c9bbab", borderRadius: "0 0 7px 7px", margin: "0 auto" }} />
+      <div style={{ width: 84, height: 8, background: "#b3a190", borderRadius: 7, margin: "0 auto" }} />
     </div>
   );
 }

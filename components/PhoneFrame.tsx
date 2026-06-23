@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
-const ink = "#4e4348";
-const frameInk = "#1d192d";
+const ink = "#4a3a40";
+const frameInk = "#1f1b2e";
 
 export function PhoneFrame({ children }: { children: ReactNode }) {
   return (
@@ -25,7 +25,7 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
           height: "100%",
           borderRadius: 45,
           overflow: "hidden",
-          background: "#f3ddd4",
+          background: "#f8f2eb",
         }}
       >
         {children}
@@ -47,7 +47,7 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
         >
           <span
             style={{
-              fontFamily: "var(--font-quicksand)",
+              fontFamily: "var(--font-sans)",
               fontWeight: 700,
               fontSize: 15,
               color: ink,
@@ -121,14 +121,14 @@ const signalBars: CSSProperties = {
   gap: 2,
   width: 14,
   height: 14,
-  color: "#5a9af5",
+  color: ink,
 };
 
 const signalBar: CSSProperties = {
   display: "block",
   width: 3,
   borderRadius: 1,
-  background: "#5a9af5",
+  background: ink,
 };
 
 const batteryShell: CSSProperties = {

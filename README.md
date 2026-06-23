@@ -26,6 +26,7 @@ Owncast 시청 화면: http://localhost:8080
 
 ```env
 OWNCAST_URL=http://localhost:8080
+OWNCAST_STATUS_TIMEOUT_MS=4000
 NEXT_PUBLIC_EMBED_URL=http://localhost:8080/embed/video
 INVITE_TOKEN=
 NEXT_PUBLIC_STATUS_POLL_MS=5000
@@ -45,12 +46,15 @@ Vercel 환경변수는 공개 주소로 설정합니다.
 
 ```env
 OWNCAST_URL=https://stream.example.com
+OWNCAST_STATUS_TIMEOUT_MS=4000
 NEXT_PUBLIC_EMBED_URL=https://stream.example.com/embed/video
 INVITE_TOKEN=change-me
 NEXT_PUBLIC_STATUS_POLL_MS=12000
 ```
 
 중요: Vercel 배포 환경에서 `OWNCAST_URL=http://localhost:8080`을 쓰면 안 됩니다. 그 `localhost`는 호스팅 컴퓨터가 아니라 Vercel 서버 자신을 의미합니다.
+
+영상 URL 보안도 별도로 설정해야 합니다. `NEXT_PUBLIC_EMBED_URL`은 브라우저에 노출되는 공개 embed 주소이므로, 실제 시청 차단은 Cloudflare Access, Caddy/Nginx Basic Auth, 또는 Owncast 앞단 reverse proxy에서 처리합니다. 앱의 `INVITE_TOKEN`은 친근한 진입 화면용 soft gate일 뿐입니다.
 
 ## Run
 
@@ -86,6 +90,18 @@ FPS: 30
 
 - 방송 상태는 `/api/status`만 보고 판단합니다.
 - `/api/status`는 서버에서 Owncast `/api/status`를 호출하므로 실제 `OWNCAST_URL`은 브라우저에 노출되지 않습니다.
+- Owncast status 호출이 잠깐 실패하면 바로 오프라인으로 바꾸지 않고 재연결 상태를 먼저 보여줍니다.
 - 온라인이면 모니터 안에 Owncast embed를 보여주고, 오프라인이면 타마고치 방을 보여줍니다.
 - iOS 자동재생 제한 때문에 라이브 상태에서도 사용자가 한 번 화면을 눌러야 영상 iframe이 붙습니다.
-- `INVITE_TOKEN`은 앱 진입용 soft gate입니다. 실제 영상 접근 제한은 Cloudflare Access, Caddy/Nginx 인증, 또는 Owncast 앞단 프록시에서 처리해야 합니다.
+- 이 앱은 P2P/E2EE 스트리밍이 아니라 Owncast 기반 비공개 중계형 스트리밍입니다.
+
+## User Test Checklist
+
+사용자가 실제 기기와 방송 장비에서 확인할 항목입니다.
+
+- OBS 방송 시작 후 앱이 다음 polling 때 라이브 화면으로 전환되는지 확인합니다.
+- OBS 방송 종료 후 앱이 오프라인 방으로 자연스럽게 돌아오는지 확인합니다.
+- Owncast 서버를 잠시 중단했을 때 재연결 문구가 먼저 보이는지 확인합니다.
+- iPhone/Android에서 홈 화면에 설치한 PWA로 접속해 첫 탭 후 영상이 재생되는지 확인합니다.
+- LTE/5G 환경에서 30분 이상 시청하며 버퍼링, 발열, 배터리 소모를 확인합니다.
+- 인증 없이 `https://stream.example.com/embed/video` 또는 HLS URL에 직접 접근했을 때 차단되는지 확인합니다.
